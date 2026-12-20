@@ -120,6 +120,10 @@ async function getDefinitionFromDictionaryAPIAccountForPlurals(
   if (definition) {
     return definition;
   }
+  definition = await getDefinitionFromWiktionary(word);
+  if (definition) {
+    return definition;
+  }
 
   // If the lookup failed and the word ends with 's', try a possible singular form
   if (word.toLocaleLowerCase().endsWith("s")) {
@@ -137,10 +141,17 @@ async function getDefinitionFromDictionaryAPI(
   word: string
 ): Promise<string | null> {
   try {
-    const response = await fetch(
-      `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`
-    );
-    if (!response.ok) {
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      response = await fetch(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`
+      );
+      if (response.ok || response.status === 404) break;
+      // Rate-limited or transient failure: back off and retry instead of
+      // giving up (a whole puzzle batch used to fail this way).
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
+    if (!response || !response.ok) {
       return null;
     }
     const data = await response.json();
@@ -158,6 +169,35 @@ async function getDefinitionFromDictionaryAPI(
     return null;
   } catch (error) {
     console.log(`DictionaryAPI lookup failed for "${word}":`, error);
+    return null;
+  }
+}
+
+async function getDefinitionFromWiktionary(
+  word: string
+): Promise<string | null> {
+  try {
+    const response = await fetch(
+      `https://en.wiktionary.org/api/rest_v1/page/definition/${word.toLowerCase()}`,
+      { headers: { Accept: "application/json" } }
+    );
+    if (!response.ok) return null;
+    const data = await response.json();
+    for (const entry of data.en ?? []) {
+      for (const def of entry.definitions ?? []) {
+        const text = String(def.definition ?? "")
+          .replace(/<[^>]+>/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        // Skip empty senses and Wiktionary's own verification placeholders.
+        if (text && !text.startsWith("(Can we verify")) {
+          return `(${capitalize(entry.partOfSpeech)}) ${capitalize(text)}`;
+        }
+      }
+    }
+    return null;
+  } catch (error) {
+    console.log(`Wiktionary lookup failed for "${word}":`, error);
     return null;
   }
 }
@@ -202,7 +242,7 @@ export async function getWordDefinition(
     return NO_API_KEY_ERROR;
   }
 
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
   const prompt = `Provide a concise, one-line definition for the Scrabble word "${upperCaseWord}", prepended with its language of origin in parentheses. Your response must not include the word "${upperCaseWord}" itself. If you cannot provide a definition, your entire response must be only the exact phrase "${UNDEFINED_WORD_ERROR}". Example: (Latin) A type of cheese.`;
 
   try {
@@ -259,11 +299,11 @@ export async function getWordDefinitions(
   const wordsForGemini: string[] = [];
   const definitionsToCache: Record<string, string> = {};
 
-  const dictionaryApiPromises = wordsNotFoundInGithub.map(async (word) => {
+  for (const word of wordsNotFoundInGithub) {
     const { isValid } = await verifyWordAction(word);
     if (!isValid) {
       results[word] = INVALID_WORD_ERROR;
-      return;
+      continue;
     }
 
     const apiDefinition = await getDefinitionFromDictionaryAPIAccountForPlurals(
@@ -276,8 +316,7 @@ export async function getWordDefinitions(
     } else {
       wordsForGemini.push(word);
     }
-  });
-  await Promise.all(dictionaryApiPromises);
+  }
 
   if (Object.keys(definitionsToCache).length > 0) {
     await updateDictionaryWords(definitionsToCache);
@@ -292,7 +331,10 @@ export async function getWordDefinitions(
     return results;
   }
 
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.5-flash",
+    generationConfig: { responseMimeType: "application/json" },
+  });
   const prompt = `
     You are a dictionary expert. For each of the Scrabble words provided, give a concise, one-line definition, prepended with its language of origin in parentheses.
     Pay close attention to whether the word is singular or plural and phrase the definition accordingly.
