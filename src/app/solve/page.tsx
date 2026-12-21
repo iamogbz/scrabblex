@@ -97,7 +97,7 @@ const getGameStatusText = (game: GameDetails): string => {
   const lastUpdated = formatRelativeTime(new Date(game.updatedAt));
   return [
     `${percentage}% complete.`,
-    `${game.totalWords} words`,
+    `${game.totalWords} word${game.totalWords === 1 ? "" : "s"}`,
     game.crosswordTitle ? `(${game.crosswordTitle}).` : ".",
     `Uploaded ${lastUpdated}.`
   ].filter(Boolean).join(" ");

@@ -29,7 +29,9 @@ export function ReportBugDialog({
   sha: string | null;
 }) {
   const [bugTitle, setBugTitle] = useState("");
-  const [bugDescription, setBugDescription] = useState("");
+  const [bugDescription, setBugDescription] = useState(
+    `Puzzle/game: ${gameId}\nPage: ${typeof window !== "undefined" ? window.location.href : ""}\n\nDescribe the issue (clue number/direction and word if relevant):\n`
+  );
   const [isSubmittingBug, setIsSubmittingBug] = useState(false);
 
   const { toast } = useToast();

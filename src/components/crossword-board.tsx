@@ -600,7 +600,7 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             opacity: isComplete ? 0.5 : 1,
           }}
         >
-          <span className="font-bold w-8">{word.number}.</span>
+          <span className="font-bold w-8">{word.number}.{isActive ? (direction === "across" ? " →" : " ↓") : ""}</span>
           <span className="flex-1">
             {isReloading ? (
               <span className="text-muted-foreground italic">Fetching...</span>
@@ -620,6 +620,8 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             variant="ghost"
             className="h-8 w-8 ml-2"
             disabled={isReloading}
+            title="Refresh definition"
+            aria-label={`Refresh definition for ${word.number} ${direction}`}
             onClick={(e) => {
               e.stopPropagation();
               handleRefreshClue(word.word);
@@ -633,6 +635,8 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             size="icon"
             variant="ghost"
             className="h-8 w-8"
+            title="Enter word"
+            aria-label={`Enter word for ${word.number} ${direction}`}
             onClick={(e) => {
               e.stopPropagation();
               handleFocusWord(word);
@@ -778,10 +782,19 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             variant="outline"
             onClick={() => setIsReportBugOpen(true)}
             title="Report Bug"
+            aria-label="Report Bug"
           >
             <MessageSquarePlus className="h-4 w-4" />
           </Button>
-          <Button onClick={handleCheck} disabled={!allCellsFilled}>
+          <Button
+            onClick={handleCheck}
+            disabled={!allCellsFilled}
+            title={
+              allCellsFilled
+                ? "Check every word"
+                : "Fill every cell to enable checking"
+            }
+          >
             <Check className="mr-2 h-4 w-4" />
             Check All
           </Button>
@@ -812,6 +825,12 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             </AlertDialogContent>
           </AlertDialog>
         </div>
+        {!allCellsFilled && (
+          <p className="text-center text-xs text-muted-foreground mt-2">
+            Fill every cell to enable Check All. Click a cell again to switch
+            direction.
+          </p>
+        )}
       </div>
 
       <div
