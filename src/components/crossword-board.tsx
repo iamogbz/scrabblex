@@ -646,7 +646,7 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             opacity: isComplete ? 0.5 : 1,
           }}
         >
-          <span className="font-bold w-8">{word.number}.{isActive ? (direction === "across" ? " →" : " ↓") : ""}</span>
+          <span className="font-bold w-8">{word.number}.{isActive && direction === activeDirection ? (direction === "across" ? " →" : " ↓") : ""}</span>
           <span className="flex-1">
             {isReloading ? (
               <span className="text-muted-foreground italic">Fetching...</span>
