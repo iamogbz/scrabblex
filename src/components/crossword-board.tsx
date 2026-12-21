@@ -294,21 +294,23 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
     const wordsToFetch = words.filter((w) => !clues[w.word]).map((w) => w.word);
 
     try {
-      const definitions = await getWordDefinitions(wordsToFetch);
-      const newClues: Record<string, string> = {};
-      for (const word in definitions) {
-        newClues[word] = definitions[word] || `A ${word.length}-letter word.`;
+      // Fetch in small chunks: one 50-word batch regularly timed out and
+      // left every clue as "Could not load clue...". Failed chunks are
+      // left uncached so a reload retries them.
+      const CHUNK = 8;
+      for (let i = 0; i < wordsToFetch.length; i += CHUNK) {
+        const chunk = wordsToFetch.slice(i, i + CHUNK);
+        try {
+          const definitions = await getWordDefinitions(chunk);
+          const newClues: Record<string, string> = {};
+          for (const word in definitions) {
+            if (definitions[word]) newClues[word] = definitions[word]!;
+          }
+          setClues((prev) => ({ ...prev, ...newClues }));
+        } catch (e) {
+          console.error("Failed to fetch clue chunk", chunk, e);
+        }
       }
-      setClues((prev) => ({ ...prev, ...newClues }));
-    } catch (e) {
-      console.error("Failed to fetch clues", e);
-      const errorClues: Record<string, string> = {};
-      wordsToFetch.forEach((word) => {
-        errorClues[
-          word
-        ] = `Could not load clue for this ${word.length}-letter word.`;
-      });
-      setClues((prev) => ({ ...prev, ...errorClues }));
     } finally {
       setIsLoadingClues(false);
     }

@@ -96,7 +96,7 @@ export function CrosswordGuessDialog({
   };
 
   const handleSubmit = () => {
-    onGuess(guess.join(""));
+    onGuess(guess.map((c) => c || " ").join(""));
     onOpenChange(false);
   };
 
