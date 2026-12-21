@@ -269,7 +269,17 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
       }
     } else {
       setActiveCell({ x, y });
-      if (wordNums?.across && wordNums?.down) {
+      const startsAcross = words.some(
+        (w) => w.direction === "across" && w.x === x && w.y === y
+      );
+      const startsDown = words.some(
+        (w) => w.direction === "down" && w.x === x && w.y === y
+      );
+      if (startsAcross) {
+        newDirection = "across";
+      } else if (startsDown) {
+        newDirection = "down";
+      } else if (wordNums?.across && wordNums?.down) {
         newDirection = activeDirection;
       } else if (wordNums?.across) {
         newDirection = "across";
@@ -391,8 +401,17 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
     }
   };
 
+  const firstEmptyCellOf = (word: Omit<Word, "clue">) => {
+    for (let i = 0; i < word.length; i++) {
+      const x = word.direction === "down" ? word.x + i : word.x;
+      const y = word.direction === "across" ? word.y + i : word.y;
+      if (!userInputs[`${x},${y}`]) return { x, y };
+    }
+    return { x: word.x, y: word.y };
+  };
+
   const handleClueClick = (word: Omit<Word, "clue">) => {
-    setActiveCell({ x: word.x, y: word.y });
+    setActiveCell(firstEmptyCellOf(word));
     setActiveDirection(word.direction);
   };
 
@@ -413,6 +432,27 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
     if (e.key.length === 1 && e.key.match(/[a-z]/i)) {
       handleInputChange(x, y, e.key);
       e.preventDefault();
+      return;
+    }
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const ordered = [...words].sort(
+        (a, b) =>
+          a.number - b.number ||
+          (a.direction === b.direction ? 0 : a.direction === "across" ? -1 : 1)
+      );
+      const currentNumber = activeWordNums[activeDirection];
+      const idx = ordered.findIndex(
+        (w) => w.number === currentNumber && w.direction === activeDirection
+      );
+      const step = e.shiftKey ? -1 : 1;
+      const next =
+        ordered[(idx + step + ordered.length) % ordered.length] ?? ordered[0];
+      if (next) {
+        setActiveDirection(next.direction);
+        setActiveCell(firstEmptyCellOf(next));
+      }
       return;
     }
 
