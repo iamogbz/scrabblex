@@ -5,7 +5,7 @@
       "id": "p_1797811198569_jcqf5ju",
       "name": "NOVA",
       "code": "nova-playtest-1",
-      "score": 14,
+      "score": -3,
       "rack": [
         {
           "id": "346I",
@@ -2386,8 +2386,18 @@
       "score": 0,
       "isPass": true,
       "timestamp": "2026-12-21T00:01:01.232Z"
+    },
+    {
+      "playerId": "p_1797811198569_jcqf5ju",
+      "playerName": "NOVA",
+      "word": "[PASS]",
+      "tiles": [],
+      "score": 0,
+      "isPass": true,
+      "timestamp": "2026-12-21T00:01:37.562Z"
     }
   ],
-  "gamePhase": "playing",
-  "createdAt": "2026-12-20T23:59:49.507Z"
+  "gamePhase": "ended",
+  "createdAt": "2026-12-20T23:59:49.507Z",
+  "endStatus": "Game ended by consecutive passes. NOVA wins!"
 }
