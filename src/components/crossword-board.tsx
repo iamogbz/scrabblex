@@ -231,7 +231,7 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
     if (activeCell) {
       const cellKey = `${activeCell.x},${activeCell.y}`;
       const inputEl = tileRefs.current.get(cellKey);
-      inputEl?.focus();
+      if (inputEl && document.activeElement !== inputEl) inputEl.focus();
     }
   }, [activeCell]);
 
@@ -798,7 +798,6 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
                       onChange={(val) => handleInputChange(x, y, val)}
                       onKeyDown={(e) => handleKeyDown(e, x, y)}
                       onClick={() => handleTileClick(x, y)}
-                      onFocus={() => handleTileClick(x, y, false)}
                       isActive={isActive}
                       isPartiallyActive={
                         activeCell?.x === x && activeCell?.y === y
