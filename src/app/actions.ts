@@ -190,7 +190,12 @@ async function getDefinitionFromWiktionary(
           .replace(/\s+/g, " ")
           .trim();
         // Skip empty senses and Wiktionary's own verification placeholders.
-        if (text && !text.startsWith("(Can we verify")) {
+        if (
+          text &&
+          entry.partOfSpeech !== "Symbol" &&
+          !text.startsWith("(Can we verify") &&
+          !/ISO 639/.test(text)
+        ) {
           return `(${capitalize(entry.partOfSpeech)}) ${capitalize(text)}`;
         }
       }
