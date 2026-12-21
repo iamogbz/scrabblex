@@ -1,1 +1,1 @@
-(Scottish) A blow or stroke.
+(Computing) To copy a block of graphics data rapidly in memory.
