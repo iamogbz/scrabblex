@@ -308,8 +308,11 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
       // left every clue as "Could not load clue...". Failed chunks are
       // left uncached so a reload retries them.
       const CHUNK = 8;
-      for (let i = 0; i < wordsToFetch.length; i += CHUNK) {
-        const chunk = wordsToFetch.slice(i, i + CHUNK);
+      const chunks: string[][] = [];
+      for (let i = 0; i < wordsToFetch.length; i += CHUNK)
+        chunks.push(wordsToFetch.slice(i, i + CHUNK));
+      await Promise.all(
+        chunks.map(async (chunk) => {
         try {
           const definitions = await getWordDefinitions(chunk);
           const newClues: Record<string, string> = {};
@@ -321,7 +324,8 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
         } catch (e) {
           console.error("Failed to fetch clue chunk", chunk, e);
         }
-      }
+        })
+      );
     } finally {
       setIsLoadingClues(false);
     }

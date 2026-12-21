@@ -186,7 +186,15 @@ async function getDefinitionFromWiktionary(
     for (const entry of data.en ?? []) {
       for (const def of entry.definitions ?? []) {
         const text = String(def.definition ?? "")
+          .replace(/<style[\s\S]*?<\/style>/gi, "")
+          .replace(/<script[\s\S]*?<\/script>/gi, "")
           .replace(/<[^>]+>/g, "")
+          .replace(/\.mw-parser-output[^.]*\{[^}]*\}/g, "")
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
           .replace(/\s+/g, " ")
           .trim();
         // Skip empty senses and Wiktionary's own verification placeholders.
@@ -304,11 +312,15 @@ export async function getWordDefinitions(
   const wordsForGemini: string[] = [];
   const definitionsToCache: Record<string, string> = {};
 
-  for (const word of wordsNotFoundInGithub) {
+  const queue = [...wordsNotFoundInGithub];
+  await Promise.all(
+    Array.from({ length: Math.min(4, queue.length) }, async () => {
+      while (queue.length > 0) {
+        const word = queue.shift()!;
     const { isValid } = await verifyWordAction(word);
     if (!isValid) {
-      results[word] = INVALID_WORD_ERROR;
-      continue;
+        results[word] = INVALID_WORD_ERROR;
+        continue;
     }
 
     const apiDefinition = await getDefinitionFromDictionaryAPIAccountForPlurals(
@@ -318,10 +330,12 @@ export async function getWordDefinitions(
       results[word] = apiDefinition;
       definitionCache.set(word, apiDefinition);
       definitionsToCache[word] = apiDefinition;
-    } else {
-      wordsForGemini.push(word);
-    }
-  }
+        } else {
+          wordsForGemini.push(word);
+        }
+      }
+    })
+  );
 
   if (Object.keys(definitionsToCache).length > 0) {
     await updateDictionaryWords(definitionsToCache);
