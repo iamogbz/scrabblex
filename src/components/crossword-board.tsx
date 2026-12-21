@@ -284,14 +284,24 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
   const fetchClues = useCallback(async () => {
     if (words.length === 0) return;
 
-    const allCluesCached = words.every((word) => !!clues[word.word]);
+    // A cached failure is not a clue: refetch it on every load until a
+    // real definition arrives, instead of serving the error forever.
+    const isUsableClue = (clue?: string) =>
+      !!clue &&
+      !clue.startsWith("Could not load clue") &&
+      !clue.startsWith("Unable to define") &&
+      !clue.startsWith("Not a valid word") &&
+      !clue.startsWith("GEMINI_API_KEY");
+    const allCluesCached = words.every((word) => isUsableClue(clues[word.word]));
     if (allCluesCached) {
       setIsLoadingClues(false);
       return;
     }
 
     setIsLoadingClues(true);
-    const wordsToFetch = words.filter((w) => !clues[w.word]).map((w) => w.word);
+    const wordsToFetch = words
+      .filter((w) => !isUsableClue(clues[w.word]))
+      .map((w) => w.word);
 
     try {
       // Fetch in small chunks: one 50-word batch regularly timed out and
@@ -304,7 +314,8 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
           const definitions = await getWordDefinitions(chunk);
           const newClues: Record<string, string> = {};
           for (const word in definitions) {
-            if (definitions[word]) newClues[word] = definitions[word]!;
+            if (isUsableClue(definitions[word] ?? undefined))
+              newClues[word] = definitions[word]!;
           }
           setClues((prev) => ({ ...prev, ...newClues }));
         } catch (e) {
