@@ -291,7 +291,9 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
       !clue.startsWith("Could not load clue") &&
       !clue.startsWith("Unable to define") &&
       !clue.startsWith("Not a valid word") &&
-      !clue.startsWith("GEMINI_API_KEY");
+      !clue.startsWith("GEMINI_API_KEY") &&
+      !clue.includes(".mw-parser-output") &&
+      !clue.includes("&amp;");
     const allCluesCached = words.every((word) => isUsableClue(clues[word.word]));
     if (allCluesCached) {
       setIsLoadingClues(false);

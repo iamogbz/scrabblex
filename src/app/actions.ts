@@ -144,7 +144,8 @@ async function getDefinitionFromDictionaryAPI(
     let response: Response | null = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       response = await fetch(
-        `https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`,
+        { signal: AbortSignal.timeout(8000) }
       );
       if (response.ok || response.status === 404) break;
       // Rate-limited or transient failure: back off and retry instead of
@@ -179,7 +180,10 @@ async function getDefinitionFromWiktionary(
   try {
     const response = await fetch(
       `https://en.wiktionary.org/api/rest_v1/page/definition/${word.toLowerCase()}`,
-      { headers: { Accept: "application/json" } }
+      {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      }
     );
     if (!response.ok) return null;
     const data = await response.json();
