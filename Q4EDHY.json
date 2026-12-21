@@ -5,7 +5,7 @@
       "id": "p_1797811198569_jcqf5ju",
       "name": "NOVA",
       "code": "nova-playtest-1",
-      "score": 0,
+      "score": 14,
       "rack": [
         {
           "id": "346I",
@@ -13,19 +13,9 @@
           "points": 4
         },
         {
-          "id": "4VJU",
-          "letter": "I",
-          "points": 1
-        },
-        {
           "id": "4KBB",
           "letter": "I",
           "points": 1
-        },
-        {
-          "id": "Q55C",
-          "letter": "F",
-          "points": 4
         },
         {
           "id": "LV6P",
@@ -33,34 +23,29 @@
           "points": 4
         },
         {
-          "id": "UV93",
-          "letter": "G",
-          "points": 2
-        },
-        {
           "id": "77D4",
           "letter": "P",
           "points": 3
+        },
+        {
+          "id": "9GO9",
+          "letter": "U",
+          "points": 1
+        },
+        {
+          "id": "EBKI",
+          "letter": "P",
+          "points": 3
+        },
+        {
+          "id": "GE84",
+          "letter": "O",
+          "points": 1
         }
       ]
     }
   ],
   "tileBag": [
-    {
-      "id": "9GO9",
-      "letter": "U",
-      "points": 1
-    },
-    {
-      "id": "EBKI",
-      "letter": "P",
-      "points": 3
-    },
-    {
-      "id": "GE84",
-      "letter": "O",
-      "points": 1
-    },
     {
       "id": "CPH9",
       "letter": "D",
@@ -1425,7 +1410,13 @@
         "y": 6
       },
       {
-        "tile": null,
+        "tile": {
+          "id": "Q55C",
+          "letter": "F",
+          "points": 4,
+          "x": 7,
+          "y": 7
+        },
         "multiplier": 2,
         "multiplierType": "word",
         "isCenter": true,
@@ -1433,7 +1424,13 @@
         "y": 7
       },
       {
-        "tile": null,
+        "tile": {
+          "id": "4VJU",
+          "letter": "I",
+          "points": 1,
+          "x": 7,
+          "y": 8
+        },
         "multiplier": 1,
         "multiplierType": null,
         "isCenter": false,
@@ -1441,7 +1438,13 @@
         "y": 8
       },
       {
-        "tile": null,
+        "tile": {
+          "id": "UV93",
+          "letter": "G",
+          "points": 2,
+          "x": 7,
+          "y": 9
+        },
         "multiplier": 1,
         "multiplierType": null,
         "isCenter": false,
@@ -2344,7 +2347,38 @@
       }
     ]
   ],
-  "history": [],
+  "history": [
+    {
+      "playerId": "p_1797811198569_jcqf5ju",
+      "playerName": "NOVA",
+      "word": "FIG",
+      "tiles": [
+        {
+          "id": "Q55C",
+          "letter": "F",
+          "points": 4,
+          "x": 7,
+          "y": 7
+        },
+        {
+          "id": "4VJU",
+          "letter": "I",
+          "points": 1,
+          "x": 7,
+          "y": 8
+        },
+        {
+          "id": "UV93",
+          "letter": "G",
+          "points": 2,
+          "x": 7,
+          "y": 9
+        }
+      ],
+      "score": 14,
+      "timestamp": "2026-12-21T00:00:51.665Z"
+    }
+  ],
   "gamePhase": "playing",
   "createdAt": "2026-12-20T23:59:49.507Z"
 }
