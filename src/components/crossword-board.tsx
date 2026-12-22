@@ -340,13 +340,23 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
             definitions = await withTimeout(getWordDefinitions(chunk), 45000);
           }
           const newClues: Record<string, string> = {};
-          for (const word in definitions) {
-            if (isUsableClue(definitions[word] ?? undefined))
-              newClues[word] = definitions[word]!;
+          for (const word of chunk) {
+            // Store a terminal fallback for unresolved words: without it
+            // the clue renders "Fetching..." forever even after loading
+            // finished. isUsableClue rejects it, so the next load retries.
+            newClues[word] = isUsableClue(definitions[word] ?? undefined)
+              ? definitions[word]!
+              : "Unable to define this valid word.";
           }
           setClues((prev) => ({ ...prev, ...newClues }));
         } catch (e) {
           console.error("Failed to fetch clue chunk", chunk, e);
+          setClues((prev) => ({
+            ...prev,
+            ...Object.fromEntries(
+              chunk.map((w) => [w, "Unable to define this valid word."])
+            ),
+          }));
         }
         })
       );
