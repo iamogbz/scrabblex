@@ -1269,7 +1269,7 @@
       },
       {
         "tile": {
-          "letter": "Z",
+          "letter": "A",
           "points": 0,
           "x": 8,
           "y": 5,
@@ -2792,7 +2792,7 @@
     {
       "playerId": "p_1756776144533_76yszei",
       "playerName": "M",
-      "word": "UNEZTEN",
+      "word": "UNEATEN",
       "tiles": [
         {
           "letter": "U",
@@ -2801,7 +2801,7 @@
           "y": 5
         },
         {
-          "letter": "Z",
+          "letter": "A",
           "points": 0,
           "x": 8,
           "y": 5,
