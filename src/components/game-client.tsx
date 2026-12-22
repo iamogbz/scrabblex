@@ -660,12 +660,14 @@ export default function GameClient({
       if (tile.letter === " ") {
         setBlankTileToStage(tile);
         setIsBlankTileDialogOpen(true);
+        // Keep selectedBuilderIndex: handleBlankTileSelect stages the
+        // blank there. Clearing it here lost the chosen letter.
       } else {
         const newStagedTiles = { ...stagedTiles };
         newStagedTiles[selectedBuilderIndex] = tile;
         setStagedTiles(newStagedTiles);
+        setSelectedBuilderIndex(null);
       }
-      setSelectedBuilderIndex(null);
       setSelectedRackTileId(null);
     } else {
        // If no builder slot is selected, find first empty slot and place it
