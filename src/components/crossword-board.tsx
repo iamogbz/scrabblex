@@ -326,7 +326,19 @@ export function CrosswordBoard({ gameState }: CrosswordBoardProps) {
       await Promise.all(
         chunks.map(async (chunk) => {
         try {
-          const definitions = await getWordDefinitions(chunk);
+          const withTimeout = <T,>(p: Promise<T>, ms: number) =>
+            Promise.race([
+              p,
+              new Promise<never>((_, rej) =>
+                setTimeout(() => rej(new Error("clue fetch timeout")), ms)
+              ),
+            ]);
+          let definitions: Record<string, string | null>;
+          try {
+            definitions = await withTimeout(getWordDefinitions(chunk), 45000);
+          } catch {
+            definitions = await withTimeout(getWordDefinitions(chunk), 45000);
+          }
           const newClues: Record<string, string> = {};
           for (const word in definitions) {
             if (isUsableClue(definitions[word] ?? undefined))

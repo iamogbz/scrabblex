@@ -263,7 +263,7 @@ export async function getWordDefinition(
   const prompt = `Provide a concise, one-line definition for the Scrabble word "${upperCaseWord}", prepended with its language of origin in parentheses. Your response must not include the word "${upperCaseWord}" itself. If you cannot provide a definition, your entire response must be only the exact phrase "${UNDEFINED_WORD_ERROR}". Example: (Latin) A type of cheese.`;
 
   try {
-    const result = await model.generateContent(prompt);
+    const result = await model.generateContent(prompt, { timeout: 20000 });
     const response = await result.response;
     const geminiDefinition = response.text();
 
@@ -372,7 +372,7 @@ export async function getWordDefinitions(
   `;
 
   try {
-    const generationResult = await model.generateContent(prompt);
+    const generationResult = await model.generateContent(prompt, { timeout: 30000 });
     const responseText = generationResult.response.text();
     const jsonString = responseText.replace(/```json|```/g, "").trim();
     const definitionsFromApi = JSON.parse(jsonString) as Record<string, string>;

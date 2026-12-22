@@ -41,7 +41,8 @@ export async function getDictionaryWord(word: string): Promise<string | null> {
       `${GITHUB_API_BASE_URL}/${path}?ref=${GITHUB_BRANCH_GAMES}`,
       {
         headers: githubHeaders,
-        cache: "no-store", // We want the freshest definition
+        signal: AbortSignal.timeout(8000),
+        cache: "no-store", signal: AbortSignal.timeout(8000),
       }
     );
 
@@ -79,6 +80,7 @@ export async function updateDictionaryWord(
         `${GITHUB_API_BASE_URL}/${path}?ref=${GITHUB_BRANCH_GAMES}`,
         {
           headers: githubHeaders,
+          signal: AbortSignal.timeout(8000),
         }
       );
       if (getResponse.ok) {
