@@ -1042,6 +1042,13 @@ export async function playTurn({
           )
         ) || words[0];
       if (!mainWord) return { error: "Invalid move." };
+      // Server-side word validation: client checks alone let non-words
+      // (UNEZTEN, and its cross ZXIS, in game P0E1FK) into a puzzle.
+      const dictionary = await getWordSet();
+      const invalid = words.find(
+        (w) => !dictionary.has(w.word.toUpperCase())
+      );
+      if (invalid) return { error: `The word "${invalid.word}" is not valid.` };
       message = `feat: ${p.name} played ${mainWord.word} for ${score}`;
       updatedPlayer.score += score;
       m.tiles.forEach((tile) => {
