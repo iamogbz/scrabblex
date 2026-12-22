@@ -42,7 +42,7 @@ export async function getDictionaryWord(word: string): Promise<string | null> {
       {
         headers: githubHeaders,
         signal: AbortSignal.timeout(8000),
-        cache: "no-store", signal: AbortSignal.timeout(8000),
+        cache: "no-store",
       }
     );
 
@@ -117,6 +117,7 @@ export async function updateDictionaryWord(
       method: "PUT",
       headers: { ...githubHeaders, "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!putResponse.ok) {
