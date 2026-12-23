@@ -8,7 +8,9 @@ const withPWA = withPWAInit({
   dest: "public",
   disable: isDev,
   register: true,
-  skipWaiting: true,
+  workboxOptions: {
+    skipWaiting: true,
+  },
 });
 
 const nextConfig: NextConfig = {

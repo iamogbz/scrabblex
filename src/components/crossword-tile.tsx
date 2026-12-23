@@ -14,7 +14,7 @@ interface CrosswordTileProps {
   onChange: (value: string) => void;
   onClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  onFocus: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
   isActive: boolean;
   isPartiallyActive: boolean;
 }
